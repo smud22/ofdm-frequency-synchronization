@@ -35,6 +35,10 @@ invalid = outside | active == 0 | mod(active, 1) ~= 0;
 if isempty(active) || any(invalid) || numel(unique(active)) ~= numel(active)
     error('Нужны разные ненулевые целые номера поднесущих в пределах сетки FFT.');
 end
+snrDb = cfg.channel.snrDb;
+if ~isscalar(snrDb) || ~isreal(snrDb) || isnan(snrDb) || snrDb == -Inf
+    error('Задайте SNR в дБ одним действительным числом или +Inf для канала без шума.');
+end
 if cfg.track.speedKmh <= 0
     error('Скорость поезда должна быть положительной.');
 end

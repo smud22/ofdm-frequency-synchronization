@@ -18,10 +18,6 @@ numBits = wave.bitsPerSymbol * frame.numDataSymbols;
 bits = rand(stream, numBits, 1) >= 0.5;
 data = reshape(lls.ofdm.qpskModulate(bits), numel(wave.activeBins), frame.numDataSymbols);
 
-grid = zeros(wave.fftSize, frame.numSymbols);
-grid(wave.activeBins, :) = [sources.reference sources.reference data];
-useful = ifft(grid, [], 1);
-% Копируем последние 9 отсчётов каждого символа в его начало
-withPrefix = [useful(end-wave.cpLength+1:end, :); useful];
-tx = withPrefix(:);
+active = [sources.reference sources.reference data];
+[tx, grid] = lls.ofdm.modulate(active, wave);
 end
