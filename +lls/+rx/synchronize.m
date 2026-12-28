@@ -1,4 +1,4 @@
-function [corrected, state, info] = synchronize(rx, frame, referencePair, rawHz, state)
+function [corrected, state, info, phaseRad] = synchronize(rx, frame, referencePair, rawHz, state)
 % Частотная и фазовая коррекция кадра с сохранением состояния до следующей пары
 
 % Входные аргументы
@@ -15,10 +15,11 @@ function [corrected, state, info] = synchronize(rx, frame, referencePair, rawHz,
 %  offsetRad — удерживаемая поправка по опорной паре, рад
 %  freqHz — частота по сигналу до следующего обновления, Гц
 %  nextSample — абсолютный номер отсчёта сразу после кадра
-% info
+% info — диагностика на границе данных
 %  phaseRad — развёрнутая фаза накопителя перед сменой частоты, рад
 %  estimateRad — оценка фазы по паре, рад
 %  count — число доступных оценок в окне
+% phaseRad — столбец фаз частотного накопителя по отсчётам без поправки offsetRad, рад
 
 B = frame.firstDataSample - frame.firstSample;
 D = frame.numSamples - B;
@@ -45,4 +46,7 @@ dataPhase = info.phaseRad + step * (0:D-1).';
 corrected(B+1:end) = rx(B+1:end) .* exp(-1j * (dataPhase + state.offsetRad));
 state.phaseRad = info.phaseRad + step * D;
 state.nextSample = frame.firstSample + frame.numSamples;
+if nargout > 3
+    phaseRad = [pairPhase; dataPhase];
+end
 end
